@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process'
 import {
   expandPastedTextRefs,
   formatPastedTextRef,
@@ -6,7 +7,6 @@ import {
 import instances from '../ink/instances.js'
 import type { PastedContent } from './config.js'
 import { classifyGuiEditor, getExternalEditor } from './editor.js'
-import { execSync_DEPRECATED } from './execSyncWrapper.js'
 import { getFsImplementation } from './fsOperations.js'
 import { toIDEDisplayName } from './ide.js'
 import { writeFileSync_DEPRECATED } from './slowOperations.js'
@@ -66,7 +66,10 @@ export function editFileInEditor(filePath: string): EditorResult {
   try {
     // Use override command if available, otherwise use the editor as-is
     const editorCommand = EDITOR_OVERRIDES[editor] ?? editor
-    execSync_DEPRECATED(`${editorCommand} "${filePath}"`, {
+    const editorArgs = editorCommand.split(/\s+/)
+    const editorBin = editorArgs[0]!
+    const editorFlags = editorArgs.slice(1)
+    execFileSync(editorBin, [...editorFlags, filePath], {
       stdio: 'inherit',
     })
 
